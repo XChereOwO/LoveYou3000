@@ -26,6 +26,18 @@ body {
   text-align: center;
 }
 
+.page {
+  position: relative;
+  z-index: 1;
+}
+
+.fireworks-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .couple-names {
   font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   font-weight: 600;

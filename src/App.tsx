@@ -15,7 +15,6 @@ export default function App() {
 
   return (
     <main className="page">
-      <h1 className="site-title">{siteTitle}</h1>
       <p className="couple-names">
         {coupleNames[0]} <span className="couple-and" aria-hidden="true">×</span> {coupleNames[1]}
       </p>

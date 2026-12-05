@@ -21,6 +21,8 @@ export default function App() {
       <FireworksBackground />
       <main className="page">
       <LiquidGlass
+        className="liquid-glass-card"
+        mode="polar"
         displacementScale={64}
         blurAmount={0.1}
         saturation={130}

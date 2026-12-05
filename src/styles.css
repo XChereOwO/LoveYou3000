@@ -39,6 +39,9 @@ body {
 }
 
 .glass-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
   text-align: center;
 }
 

@@ -26,8 +26,8 @@ export default function App() {
         aberrationIntensity={2}
         elasticity={0.15}
         cornerRadius={24}
-        padding="32px 40px"
-        overLight={true}
+        padding="44px 56px"
+        overLight={false}
         style={{ position: 'fixed', top: '50%', left: '50%' }}
       >
         <div className="glass-content">

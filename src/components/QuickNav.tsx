@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import GlassCircle from './GlassCircle'
-import { pages, type PageNav, type PostPageDefinition } from '../pages/registry'
+import EcgLines from './EcgLines'
+import { homePage, pages, type PageNav, type PostPageDefinition } from '../pages/registry'
+import { useHashRoute } from '../hooks/useHashRoute'
 
 // ---------- 常量 ----------
 
@@ -18,9 +20,6 @@ const ARC_END = 75
 /** 长按判定时长与取消长按的移动阈值。 */
 const LONG_PRESS_MS = 450
 const MOVE_CANCEL_PX = 10
-/** 心电图连线：振幅与采样点数。 */
-const LINE_AMPLITUDE = 7
-const LINE_SAMPLES = 120
 
 interface NavItem {
   page: PostPageDefinition & { nav: PageNav }
@@ -28,48 +27,11 @@ interface NavItem {
   icon: string
 }
 
-// ---------- 心电图波形（公式来自 Agents'Party/心电图心跳 · 七夕.html） ----------
-
-function gauss(x: number, mu: number, sig: number): number {
-  const d = x - mu
-  return Math.exp(-(d * d) / (2 * sig * sig))
-}
-
-/** 一次心跳的 P-QRS-T 波形，输入 0..1，输出约 -0.25..1。 */
-function ecg(p: number): number {
-  let v = 0
-  v += 0.12 * gauss(p, 0.18, 0.025)
-  v -= 0.1 * gauss(p, 0.3, 0.012)
-  v += 1.0 * gauss(p, 0.33, 0.012)
-  v -= 0.25 * gauss(p, 0.36, 0.014)
-  v += 0.22 * gauss(p, 0.55, 0.04)
-  return v
-}
-
-/** 生成主按钮边缘到子按钮边缘的心电图折线 path（视口坐标）。 */
-function buildEcgPath(ax: number, ay: number, ix: number, iy: number): string {
-  const len = Math.hypot(ix - ax, iy - ay)
-  const dx = (ix - ax) / len
-  const dy = (iy - ay) / len
-  // 起止点分别停在两个圆的边缘外侧 2px
-  const startX = ax + dx * (TRIGGER_SIZE / 2 + 2)
-  const startY = ay + dy * (TRIGGER_SIZE / 2 + 2)
-  const endX = ix - dx * (ITEM_SIZE / 2 + 2)
-  const endY = iy - dy * (ITEM_SIZE / 2 + 2)
-  // 波峰朝向左上（与参考文件的向上波形一致）
-  const perpX = dy
-  const perpY = -dx
-  const segX = endX - startX
-  const segY = endY - startY
-  let d = ''
-  for (let i = 0; i <= LINE_SAMPLES; i++) {
-    const t = i / LINE_SAMPLES
-    const offset = LINE_AMPLITUDE * ecg(t)
-    const x = startX + segX * t + perpX * offset
-    const y = startY + segY * t + perpY * offset
-    d += `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`
-  }
-  return d
+/** 导航按钮的展示信息；当前页对应的条目会替换为"回到首页"。 */
+interface NavEntry {
+  path: string
+  label: string
+  icon: string
 }
 
 // ---------- 组件 ----------
@@ -78,7 +40,8 @@ function buildEcgPath(ax: number, ay: number, ix: number, iy: number): string {
  * 左下角扇形导航：
  * - 短按 A：固定展开 / 收起（点击子按钮进入页面，Esc 或点空白处收起）；
  * - 长按 A（450ms）：进入"按住拖动选择"，拖到子按钮上（放大提示）松开即进入；
- *   在空白处松开则取消并收起。
+ *   在空白处松开则取消并收起；
+ * - 位于某个页面时，该页面的导航按钮替换为"回到首页"。
  */
 export default function QuickNav() {
   // 导航条目来自页面注册表，不在组件里硬编码页面
@@ -88,6 +51,18 @@ export default function QuickNav() {
         .filter((p): p is PostPageDefinition & { nav: PageNav } => p.nav !== undefined)
         .map((p) => ({ page: p, label: p.nav.label, icon: p.nav.icon })),
     [],
+  )
+
+  // 当前路由：位于某个页面时，该页面对应的导航按钮会替换为"回到首页"
+  const { path: currentPath } = useHashRoute()
+  const entries = useMemo<NavEntry[]>(
+    () =>
+      items.map((item) =>
+        item.page.path === currentPath
+          ? { path: homePage.path, label: '回到首页', icon: 'fa-solid fa-house' }
+          : { path: item.page.path, label: item.label, icon: item.icon },
+      ),
+    [items, currentPath],
   )
 
   // pinnedOpen：短按进入的固定展开；dragOpen：长按进入的"按住拖动选择"
@@ -221,7 +196,8 @@ export default function QuickNav() {
       suppressClickRef.current = true
       if (navigate) {
         const index = hitTest(e.clientX, e.clientY)
-        if (index !== null) window.location.hash = items[index].page.path
+        // 与按钮展示一致：当前页的位置此时显示的是"回到首页"
+        if (index !== null) window.location.hash = entries[index].path
       }
       closeAll() // 同时清掉可能残留的固定展开状态
     }
@@ -293,22 +269,22 @@ export default function QuickNav() {
 
   // ---------- 渲染 ----------
 
-  const paths =
-    items.length > 0 && centers.length === items.length
-      ? items.map((_, i) => buildEcgPath(origin.x, origin.y, centers[i].x, centers[i].y))
-      : []
-
   return (
     <nav ref={navRef} className={`quick-nav${open ? ' open' : ''}`} aria-label="页面导航">
       {/* 子按钮与心电图连线层（关闭时整体隐藏） */}
       <div id="quick-nav-items" className="quick-nav-layer">
-        <svg className="quick-nav-lines" aria-hidden="true" focusable="false">
-          {paths.map((d, i) => (
-            <path key={items[i].page.id} d={d} pathLength={1} />
-          ))}
-        </svg>
+        {open && centers.length === items.length && (
+          <EcgLines
+            origin={origin}
+            centers={centers}
+            open={open}
+            triggerRadius={TRIGGER_SIZE / 2}
+            itemRadius={ITEM_SIZE / 2}
+          />
+        )}
         {items.map((item, i) => {
           const center = centers[i]
+          const entry = entries[i]
           return (
             <div
               key={item.page.id}
@@ -326,17 +302,17 @@ export default function QuickNav() {
                   >
                     <a
                       className="quick-nav-link"
-                      href={item.page.path}
-                      aria-label={item.label}
+                      href={entry.path}
+                      aria-label={entry.label}
                       tabIndex={open ? 0 : -1}
                       onClick={onItemLinkClick}
                     >
-                      <i className={item.icon} aria-hidden="true" />
+                      <i className={entry.icon} aria-hidden="true" />
                     </a>
                   </GlassCircle>
                 </div>
                 <span className="quick-nav-label" aria-hidden="true">
-                  {item.label}
+                  {entry.label}
                 </span>
               </div>
             </div>

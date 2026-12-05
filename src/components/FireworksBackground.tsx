@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
  * 全屏烟花背景（改造自 Agents'Party 的"七夕 · 烟花告白"）。
  * 白色背景版本：铺满视口、置于页面内容下层，点击页面任意位置可加放烟花。
  * 用户系统开启"减弱动态效果"时不自动放烟花（点按召唤仍可用）。
+ * 没有烟花活动时动画循环完全停止以节省 GPU；背景漂浮圆点已移除。
  */
 interface FireworksBackgroundProps {
   /** 是否自动放烟花，缺省 true。 */
@@ -37,6 +38,15 @@ export default function FireworksBackground({ auto = true, tapToSummon = true }:
     }[] = []
     const palette = ['#ff5e9c', '#ffd166', '#ff8ec4', '#7bdff2', '#ff6f91', '#c77dff']
 
+    // 闲置省 GPU：没有烟花活动时不运行动画循环，有新烟花起飞时再唤醒
+    let running = false
+    let frameId = 0
+    const startLoop = () => {
+      if (running) return
+      running = true
+      frameId = requestAnimationFrame(render)
+    }
+
     const launch = (tx: number, ty?: number) => {
       rockets.push({
         x: tx, y: H + 10, tx,
@@ -44,6 +54,7 @@ export default function FireworksBackground({ auto = true, tapToSummon = true }:
         vy: -9 - Math.random() * 3,
         color: palette[(Math.random() * palette.length) | 0],
       })
+      startLoop()
     }
 
     const explode = (x: number, y: number, color: string) => {
@@ -81,33 +92,11 @@ export default function FireworksBackground({ auto = true, tapToSummon = true }:
     }
     window.addEventListener('click', onClick)
 
-    // 背景星星（白底改用浅灰）
-    let stars: { x: number; y: number; r: number; tw: number }[] = []
-    const makeStars = () => {
-      stars = Array.from({ length: 120 }, () => ({
-        x: Math.random() * W, y: Math.random() * H * 0.8,
-        r: Math.random() * 1.3 + 0.2, tw: Math.random() * Math.PI * 2,
-      }))
-    }
-    makeStars()
-
-    let frameId = 0
     const render = () => {
       // 拖尾淡出：用透明擦除而非刷白，让背景图透出来
       ctx.globalCompositeOperation = 'destination-out'
       ctx.fillStyle = 'rgba(0,0,0,0.25)'
       ctx.fillRect(0, 0, W, H)
-      ctx.globalCompositeOperation = 'source-over'
-
-      for (const s of stars) {
-        s.tw += 0.05
-        const a = 0.25 + Math.sin(s.tw) * 0.25
-        ctx.beginPath()
-        ctx.fillStyle = `rgba(170,170,185,${a})`
-        ctx.arc(s.x, s.y, s.r, 0, 7)
-        ctx.fill()
-      }
-
       ctx.globalCompositeOperation = 'source-over'
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i]
@@ -142,9 +131,15 @@ export default function FireworksBackground({ auto = true, tapToSummon = true }:
         ctx.fill()
         ctx.globalAlpha = 1
       }
+      if (rockets.length === 0 && sparks.length === 0) {
+        // 所有烟花燃放完毕：清空画布并停止循环，闲置时不再消耗 GPU
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.clearRect(0, 0, W, H)
+        running = false
+        return
+      }
       frameId = requestAnimationFrame(render)
     }
-    frameId = requestAnimationFrame(render)
 
     return () => {
       window.removeEventListener('resize', resize)

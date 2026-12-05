@@ -1,0 +1,9 @@
+{
+  "$schema": "./site.schema.json",
+  "siteTitle": "我们的恋爱小站",
+  "coupleNames": ["昵称甲", "昵称乙"],
+  "declaration": "在这里记录我们的每一天",
+  "relationshipStart": "2024-01-01T00:00:00+08:00",
+  "background": "white",
+  "fireworks": true
+}

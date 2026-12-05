@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
-import { siteConfig } from './config/site'
+import siteConfigJson from './config/site.json'
+import type { SiteConfig } from './config/siteConfig'
 import RelationshipTimer from './components/RelationshipTimer'
+
+const siteConfig = siteConfigJson as SiteConfig
 
 export default function App() {
   const { siteTitle, coupleNames, declaration, relationshipStart } = siteConfig

@@ -1,0 +1,7 @@
+{
+  "$schema": "./site.schema.json",
+  "siteTitle": "示例情侣空间",
+  "coupleNames": ["示例昵称A", "示例昵称B"],
+  "declaration": "这里写你们的一句恋爱宣言。",
+  "relationshipStart": "2024-01-01T00:00:00+08:00"
+}

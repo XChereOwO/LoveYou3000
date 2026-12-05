@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LoveYou300 站点配置",
+  "description": "网站展示内容的集中配置。relationshipStart 必须是带时区的完整时间，例如 2024-01-01T00:00:00+08:00（+08:00 表示北京时间）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["siteTitle", "coupleNames", "declaration", "relationshipStart"],
+  "properties": {
+    "siteTitle": {
+      "type": "string",
+      "description": "网站名称，显示在首页顶部和浏览器标签页标题上。"
+    },
+    "coupleNames": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "双方昵称，按 [甲, 乙] 的顺序填写。",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "declaration": {
+      "type": "string",
+      "description": "首页展示的一句恋爱宣言。"
+    },
+    "relationshipStart": {
+      "type": "string",
+      "description": "恋爱开始时间。必须带时区，格式 YYYY-MM-DDTHH:MM:SS+08:00（+08:00 表示北京时间）。",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.?\\d*(Z|[+-]\\d{2}:\\d{2})$"
+    }
+  }
+}

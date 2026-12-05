@@ -31,6 +31,11 @@ body {
   z-index: 1;
 }
 
+/* 页面容器可聚焦（切页后移焦点用），不显示聚焦框 */
+.page:focus {
+  outline: none;
+}
+
 .site-bg {
   position: fixed;
   inset: 0;
@@ -52,10 +57,22 @@ body {
 }
 
 /* 去掉玻璃描边层的深色投影（浅色背景上会在四角显现为黑点） */
-.liquid-glass-card [style*="padding: 1.5px"] {
+.liquid-glass-card [style*="padding: 1.5px"],
+.glass-circle [style*="padding: 1.5px"] {
   box-shadow:
     0 0 0 0.5px rgba(255, 255, 255, 0.5) inset,
     0 1px 3px rgba(255, 255, 255, 0.25) inset !important;
+}
+
+.couple-names {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+  margin: 0;
+}
+
+.couple-and {
+  opacity: 0.55;
+  margin: 0 0.25rem;
 }
 
 /* 手机宽度下昵称分三行：名字 / × / 名字 */
@@ -69,17 +86,6 @@ body {
   .couple-and {
     width: 100%;
   }
-}
-
-.couple-names {
-  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  font-weight: 600;
-  margin: 0;
-}
-
-.couple-and {
-  opacity: 0.55;
-  margin: 0 0.25rem;
 }
 
 .declaration {
@@ -105,4 +111,214 @@ body {
   color: #b3261e;
   margin: 0;
   max-width: 30rem;
+}
+
+/* ===== Post 类页面（关于本站 / 关于我们，正式排版留待后续） ===== */
+
+.post-title {
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+  font-weight: 600;
+  margin: 0;
+}
+
+.post-content {
+  font-size: 1.0625rem;
+  color: #555;
+  margin: 0;
+  max-width: 30rem;
+}
+
+/* ===== 左下角扇形导航 ===== */
+
+/* 覆盖层：本身不拦截点击，只有按钮区域 pointer-events:auto */
+.quick-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 主按钮（A）锚点：0 尺寸点即玻璃圆心，距左下角边缘留出安全区 */
+.quick-nav-trigger {
+  position: absolute;
+  left: calc(env(safe-area-inset-left, 0px) + 44px);
+  top: calc(100% - env(safe-area-inset-bottom, 0px) - 44px);
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+/* 圆形玻璃壳：让内部按钮常规流式布局填满，行高归零避免基线偏移 */
+.glass-circle {
+  display: flex;
+  line-height: 0;
+}
+
+/* liquid-glass-react 的内容容器（.glass）与其内部包裹层默认随内容收缩，
+   强制填满整个圆，按钮的百分比尺寸才能生效并居中 */
+.glass-circle > .glass {
+  width: 100%;
+  height: 100%;
+}
+
+.glass-circle .glass > div {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 玻璃内部的滤镜/覆盖图层会盖在按钮上方拦截点击，全部放行到下层；
+   真正的按钮与链接再单独恢复可点击 */
+.glass-circle * {
+  pointer-events: none;
+}
+
+.glass-circle .quick-nav-button,
+.glass-circle .quick-nav-link {
+  pointer-events: auto;
+}
+
+/* 子按钮层：关闭时整体隐藏（延迟隐藏给收起动画留时间） */
+.quick-nav-layer {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
+}
+
+.quick-nav.open .quick-nav-layer {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* 心电图连线 SVG */
+.quick-nav-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.quick-nav-lines path {
+  fill: none;
+  stroke: #ff5e9c;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.quick-nav.open .quick-nav-lines path {
+  stroke-dashoffset: 0;
+}
+
+/* 子按钮锚点：0 尺寸点位于按钮圆心（坐标由 JS 写入 style） */
+.quick-nav-item {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* 飞出组合：按钮 + 跟随的名称，整体从主按钮处起飞。
+   top 锚定 + 上移 26px：让按钮（52px 高）的圆心正好落在锚点上，名称显示在按钮下方 */
+.quick-nav-item-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -26px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.quick-nav.open .quick-nav-item-fly {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 子按钮外壳（缩放提示作用的载体） */
+.quick-nav-btn-holder {
+  position: relative;
+  width: 52px;
+  height: 52px;
+}
+
+.quick-nav-btn-holder.is-active,
+.quick-nav-btn-holder:hover,
+.quick-nav-btn-holder:has(.quick-nav-link:focus-visible) {
+  transform: scale(1.12);
+}
+
+/* 名称标签 */
+.quick-nav-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #4a4a58;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+/* 导航按钮 / 链接：填满圆形玻璃 */
+.quick-nav-link,
+.quick-nav-button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #ff5e9c;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0;
+}
+
+.quick-nav-button i {
+  font-size: 22px;
+}
+
+.quick-nav-link i {
+  font-size: 18px;
+}
+
+/* 长按拖动手势只发生在主按钮上，禁止触屏默认行为（滚动 / 长按菜单） */
+.quick-nav-button {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.quick-nav-button:focus-visible,
+.quick-nav-link:focus-visible {
+  outline: 2px solid #ff5e9c;
+  outline-offset: 3px;
+}
+
+/* ===== 导航动画（尊重系统的"减弱动态效果"设置） ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .quick-nav-item-fly {
+    transition:
+      opacity 0.28s ease,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .quick-nav-lines path {
+    transition: stroke-dashoffset 0.45s ease;
+  }
+
+  .quick-nav-btn-holder {
+    transition: transform 0.15s ease;
+  }
 }

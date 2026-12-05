@@ -1,26 +1,38 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import siteConfigJson from './config/site.json'
 import type { SiteConfig } from './config/siteConfig'
-import RelationshipTimer from './components/RelationshipTimer'
 import FireworksBackground from './components/FireworksBackground'
-import LiquidGlass from 'liquid-glass-react'
+import QuickNav from './components/QuickNav'
+import { useHashRoute } from './hooks/useHashRoute'
+import PageView from './pages/PageView'
 import gearBackground from './assets/gear-replica.svg'
 
 const siteConfig = siteConfigJson as SiteConfig
 
 export default function App() {
-  const { siteTitle, coupleNames, declaration, relationshipStart, background, fireworks } = siteConfig
+  const { siteTitle, background, fireworks } = siteConfig
+  const page = useHashRoute()
+  const prevPageId = useRef<string | null>(null)
 
-  // 同步浏览器标签页标题
+  // 标签页标题：首页用网站名，其他页面用 "页面标题 · 网站名"
   useEffect(() => {
-    document.title = siteTitle
-  }, [siteTitle])
+    document.title = page.title ? `${page.title} · ${siteTitle}` : siteTitle
+  }, [page, siteTitle])
+
+  // 切页后回到顶部并把焦点移到主内容（首次挂载不处理，便于读屏器播报新页面）
+  useEffect(() => {
+    if (prevPageId.current !== null && prevPageId.current !== page.id) {
+      window.scrollTo(0, 0)
+      document.querySelector<HTMLElement>('main.page')?.focus({ preventScroll: true })
+    }
+    prevPageId.current = page.id
+  }, [page])
 
   // 背景：缺省/"white"=纯白；"XC"=内置齿轮渐变；#RRGGBB=纯色；其他=图片 URL
   const bgStyle: React.CSSProperties =
     background === 'XC'
       ? { backgroundImage: `url(${gearBackground})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-      : background && background !== 'white' && /^https?:\/\/|^\.?\/|^data:/.test(background)
+      : background && background !== 'white' && /^(https?:\/\/|\.?\/|data:)/.test(background)
         ? { backgroundImage: `url(${background})`, backgroundSize: 'cover', backgroundPosition: 'center' }
         : { backgroundColor: /^#[0-9a-fA-F]{3,8}$/.test(background ?? '') ? background : '#ffffff' }
 
@@ -28,29 +40,8 @@ export default function App() {
     <>
       <div className="site-bg" style={bgStyle} aria-hidden="true" />
       {fireworks !== false && <FireworksBackground />}
-      <main className="page">
-      <LiquidGlass
-        className="liquid-glass-card"
-        mode="polar"
-        displacementScale={64}
-        blurAmount={0.1}
-        saturation={130}
-        aberrationIntensity={2}
-        elasticity={0.15}
-        cornerRadius={24}
-        padding="44px 56px"
-        overLight={false}
-        style={{ position: 'fixed', top: '50%', left: '50%' }}
-      >
-        <div className="glass-content">
-        <p className="couple-names">
-          {coupleNames[0]} <span className="couple-and" aria-hidden="true">×</span> {coupleNames[1]}
-        </p>
-        <p className="declaration">{declaration}</p>
-        <RelationshipTimer relationshipStart={relationshipStart} />
-        </div>
-      </LiquidGlass>
-      </main>
+      <PageView page={page} />
+      <QuickNav />
     </>
   )
 }

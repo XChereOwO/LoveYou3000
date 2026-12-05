@@ -85,9 +85,11 @@ export default function FireworksBackground() {
 
     let frameId = 0
     const render = () => {
-      // 拖尾淡出：白底用白色
-      ctx.fillStyle = 'rgba(255,255,255,0.25)'
+      // 拖尾淡出：用透明擦除而非刷白，让背景图透出来
+      ctx.globalCompositeOperation = 'destination-out'
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'
       ctx.fillRect(0, 0, W, H)
+      ctx.globalCompositeOperation = 'source-over'
 
       for (const s of stars) {
         s.tw += 0.05

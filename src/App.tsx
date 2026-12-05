@@ -17,6 +17,7 @@ export default function App() {
 
   return (
     <>
+      <div className="site-bg" aria-hidden="true" />
       <FireworksBackground />
       <main className="page">
       <LiquidGlass

@@ -31,10 +31,17 @@ body {
   z-index: 1;
 }
 
-.fireworks-bg {
+.site-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
+  background: url('./assets/gear-replica.svg') center / cover no-repeat;
+}
+
+.fireworks-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
 }
 

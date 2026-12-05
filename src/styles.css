@@ -38,6 +38,10 @@ body {
   pointer-events: none;
 }
 
+.glass-content {
+  text-align: center;
+}
+
 .couple-names {
   font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   font-weight: 600;

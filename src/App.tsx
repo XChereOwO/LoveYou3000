@@ -3,6 +3,7 @@ import siteConfigJson from './config/site.json'
 import type { SiteConfig } from './config/siteConfig'
 import RelationshipTimer from './components/RelationshipTimer'
 import FireworksBackground from './components/FireworksBackground'
+import LiquidGlass from 'liquid-glass-react'
 
 const siteConfig = siteConfigJson as SiteConfig
 
@@ -18,11 +19,25 @@ export default function App() {
     <>
       <FireworksBackground />
       <main className="page">
-      <p className="couple-names">
-        {coupleNames[0]} <span className="couple-and" aria-hidden="true">×</span> {coupleNames[1]}
-      </p>
-      <p className="declaration">{declaration}</p>
-      <RelationshipTimer relationshipStart={relationshipStart} />
+      <LiquidGlass
+        displacementScale={64}
+        blurAmount={0.1}
+        saturation={130}
+        aberrationIntensity={2}
+        elasticity={0.15}
+        cornerRadius={24}
+        padding="32px 40px"
+        overLight={true}
+        style={{ position: 'fixed', top: '50%', left: '50%' }}
+      >
+        <div className="glass-content">
+        <p className="couple-names">
+          {coupleNames[0]} <span className="couple-and" aria-hidden="true">×</span> {coupleNames[1]}
+        </p>
+        <p className="declaration">{declaration}</p>
+        <RelationshipTimer relationshipStart={relationshipStart} />
+        </div>
+      </LiquidGlass>
       </main>
     </>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import siteConfigJson from './config/site.json'
+import { resolveFireworks } from './config/siteConfig'
 import type { SiteConfig } from './config/siteConfig'
 import FireworksBackground from './components/FireworksBackground'
 import QuickNav from './components/QuickNav'
@@ -10,7 +11,9 @@ import gearBackground from './assets/gear-replica.svg'
 const siteConfig = siteConfigJson as SiteConfig
 
 export default function App() {
-  const { siteTitle, background, fireworks } = siteConfig
+  const { siteTitle, background } = siteConfig
+  // fireworks 兼容 true/false 与 { auto, tapToSummon } 两种写法
+  const fireworks = resolveFireworks(siteConfig.fireworks)
   const page = useHashRoute()
   const prevPageId = useRef<string | null>(null)
 
@@ -39,7 +42,9 @@ export default function App() {
   return (
     <>
       <div className="site-bg" style={bgStyle} aria-hidden="true" />
-      {fireworks !== false && <FireworksBackground />}
+      {fireworks.mounted && (
+        <FireworksBackground auto={fireworks.auto} tapToSummon={fireworks.tapToSummon} />
+      )}
       <PageView page={page} />
       <QuickNav dynamicEcg={siteConfig.dynamicEcg} />
     </>

@@ -3,9 +3,16 @@ import { useEffect, useRef } from 'react'
 /**
  * 全屏烟花背景（改造自 Agents'Party 的"七夕 · 烟花告白"）。
  * 白色背景版本：铺满视口、置于页面内容下层，点击页面任意位置可加放烟花。
- * 用户系统开启"减弱动态效果"时不自动放烟花。
+ * 用户系统开启"减弱动态效果"时不自动放烟花（点按召唤仍可用）。
  */
-export default function FireworksBackground() {
+interface FireworksBackgroundProps {
+  /** 是否自动放烟花，缺省 true。 */
+  auto?: boolean
+  /** 点按页面时是否在点按处召唤烟花，缺省 true。 */
+  tapToSummon?: boolean
+}
+
+export default function FireworksBackground({ auto = true, tapToSummon = true }: FireworksBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -62,13 +69,14 @@ export default function FireworksBackground() {
     // 尊重系统"减弱动态效果"设置：不自动放烟花
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const timers: number[] = []
-    const auto = () => launch(Math.random() * W, H * 0.3 + Math.random() * H * 0.2)
-    if (!reducedMotion.matches) {
-      timers.push(window.setInterval(auto, 1100))
-      timers.push(window.setTimeout(auto, 400))
+    const launchAuto = () => launch(Math.random() * W, H * 0.3 + Math.random() * H * 0.2)
+    if (auto && !reducedMotion.matches) {
+      timers.push(window.setInterval(launchAuto, 1100))
+      timers.push(window.setTimeout(launchAuto, 400))
     }
 
     const onClick = (e: MouseEvent) => {
+      if (!tapToSummon) return
       for (let i = 0; i < 2; i++) launch(e.clientX + (Math.random() - 0.5) * 60, e.clientY)
     }
     window.addEventListener('click', onClick)
@@ -144,7 +152,7 @@ export default function FireworksBackground() {
       for (const t of timers) clearInterval(t), clearTimeout(t)
       cancelAnimationFrame(frameId)
     }
-  }, [])
+  }, [auto, tapToSummon])
 
   return (
     <canvas

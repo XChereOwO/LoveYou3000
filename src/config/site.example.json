@@ -5,6 +5,6 @@
   "declaration": "在这里记录我们的每一天",
   "relationshipStart": "2024-01-01T00:00:00+08:00",
   "background": "white",
-  "fireworks": true,
+  "fireworks": { "auto": true, "tapToSummon": true },
   "dynamicEcg": true
 }

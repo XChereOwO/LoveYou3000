@@ -35,7 +35,7 @@ function computeTimer(startTime: number): TimerState {
   return { status: 'counting', days, hours, minutes, seconds }
 }
 
-/** 恋爱计时器：显示"在一起 dd天hh小时mm分ss秒"。 */
+/** 恋爱计时器：显示"在一起 dd天hh小时mm分钟ss秒"，窄屏按档位换行。 */
 export default function RelationshipTimer({ relationshipStart }: RelationshipTimerProps) {
   const [state, setState] = useState<TimerState>(() => {
     const start = parseStart(relationshipStart)
@@ -77,13 +77,22 @@ export default function RelationshipTimer({ relationshipStart }: RelationshipTim
   const hours = pad(state.hours)
   const minutes = pad(state.minutes)
   const seconds = pad(state.seconds)
-  const text = `在一起 ${days}天${hours}小时${minutes}分${seconds}秒`
+  const text = `在一起 ${days}天${hours}小时${minutes}分钟${seconds}秒`
   return (
     <p className="timer" aria-label={text}>
-      在一起 <span className="timer-num">{days}</span>天
-      <span className="timer-num">{hours}</span>小时
-      <span className="timer-num">{minutes}</span>分
-      <span className="timer-num">{seconds}</span>秒
+      <span className="timer-label">在一起</span>
+      <span className="timer-unit timer-days">
+        <span className="timer-num">{days}</span>天
+      </span>
+      <span className="timer-unit timer-hours">
+        <span className="timer-num">{hours}</span>小时
+      </span>
+      <span className="timer-unit timer-mins">
+        <span className="timer-num">{minutes}</span>分钟
+      </span>
+      <span className="timer-unit timer-secs">
+        <span className="timer-num">{seconds}</span>秒
+      </span>
     </p>
   )
 }

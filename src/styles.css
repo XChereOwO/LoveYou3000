@@ -53,7 +53,22 @@ body {
   pointer-events: none;
 }
 
+/* 首页玻璃卡片的"定宽链条"：根元素已有显式宽度（HomePage.tsx），
+   这里把玻璃内层与库的内容包装层都拉成 100%，让 .glass-content
+   拥有确定的宽度——计时器的容器查询依赖它。
+   注意不能对"收缩包内容"的元素直接开 container-type：尺寸包含会让
+   固有宽度按 0 计算，卡片塌陷（已踩过这个坑）；链条上每层定宽后
+   containment 才安全。 */
+.liquid-glass-card .glass {
+  width: 100%;
+}
+
+.liquid-glass-card .glass > div {
+  width: 100%;
+}
+
 .glass-content {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -115,6 +130,8 @@ body {
   font-size: 1.125rem;
   margin: 0;
   font-variant-numeric: tabular-nums;
+  /* 多行档位下行距舒适，不挤 */
+  line-height: 1.7;
 }
 
 /* 时间数字粗体且稍大；单位与"在一起"保持正常字重。
@@ -123,6 +140,36 @@ body {
   font-weight: 700;
   font-size: 1.2em;
   margin-inline: 0.22em;
+}
+
+/* 计时器换行：不设任何断点。每个"数字+单位"胶合成不可拆的整块
+   （white-space: nowrap），宽度不够时浏览器只能在整块之间换行：
+   够宽 → 在一起 28 天 03 小时 58 分钟 47 秒（一行）
+   稍窄 → 在一起 / 28 天 03 小时 58 分钟 47 秒
+   再窄 → 在一起 / 28 天 03 小时 / 58 分钟 47 秒
+   极窄 → 在一起 / 28 天 / 03 小时 / 58 分钟 / 47 秒
+   四档随可用宽度自动涌现，任何视口与系统字号下都不会把
+   "分钟"这样的单位拆到两行。 */
+.timer-label {
+  white-space: nowrap;
+  margin-inline-end: 0.35em;
+}
+
+/* "在一起"何时独占一行：唯一保留的宽度阈值（容器查询，随系统字号
+   自动缩放）。故意设得偏保守（略宽于一行所需）：提前触发只会落进
+   下一档规格，不会产生错误断行；其余档位完全交给 .timer-unit
+   原子盒自然换行涌现，任何字体度量下都不会把单位拆开。 */
+@container (max-width: 20.5em) {
+  .timer-label {
+    display: block;
+  }
+}
+
+.timer-unit {
+  /* 原子盒：换行只发生在单元之间（JSX 不输出元素间空白字符，
+     依赖 CJK 断行规则不可靠；inline-block 保证单元整体换行） */
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .timer-error {

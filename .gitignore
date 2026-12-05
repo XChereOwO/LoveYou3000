@@ -21,3 +21,7 @@ tsconfig.tsbuildinfo
 # 中间产物（本地草稿与实验，不入仓库）
 Agents'Party/
 .edithere/
+node_modules.orig/
+
+# 本机推送工具脚本（对仓库无意义，也不想让公开仓库暴露双仓库结构）
+/push-all.bat

@@ -5,17 +5,22 @@ interface EcgLinesProps {
   origin: { x: number; y: number }
   /** 各子按钮圆心（视口坐标）。 */
   centers: Array<{ x: number; y: number }>
-  /** 导航是否展开；收起时停止动画循环。 */
+  /** 导航是否展开；收起时不绘制。 */
   open: boolean
   /** 主按钮半径（连线起点停在圆边缘外 2px）。 */
   triggerRadius: number
   /** 子按钮半径（连线终点停在圆边缘外 2px）。 */
   itemRadius: number
+  /** 是否动态滚动波形；false 时只画一帧静态波形（与旧版细线一致）。缺省 true。 */
+  dynamicEcg?: boolean
 }
 
-/** 连线振幅与采样点数（与原 SVG 版一致）。 */
+/** 连线振幅与采样点数。 */
 const LINE_AMPLITUDE = 7
 const LINE_SAMPLES = 120
+/** 连线颜色与线宽（与旧版静态 SVG 细线一致）。 */
+const LINE_COLOR = '#ff5e9c'
+const LINE_WIDTH = 2
 /** 一个心跳周期时长；对应源文件 0.006/帧 @60fps ≈ 2.8s，用时间驱动保证不同刷新率下节奏一致。 */
 const HEARTBEAT_MS = 2800
 
@@ -37,10 +42,17 @@ function ecg(p: number): number {
 
 /**
  * 主按钮与子按钮之间的心电图连线（canvas 版）。
- * 与源文件一致：波形沿连线方向持续滚动（从主按钮流向子按钮），
- * 双层描边（宽软光晕 + 细亮主线）。系统开启"减弱动态效果"时只画一帧静态波形。
+ * dynamicEcg 为 true 时波形沿连线方向持续滚动（从主按钮流向子按钮），
+ * 周期约 2.8s；为 false（或系统开启"减弱动态效果"）时只画一帧静态波形。
  */
-export default function EcgLines({ origin, centers, open, triggerRadius, itemRadius }: EcgLinesProps) {
+export default function EcgLines({
+  origin,
+  centers,
+  open,
+  triggerRadius,
+  itemRadius,
+  dynamicEcg = true,
+}: EcgLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -76,6 +88,8 @@ export default function EcgLines({ origin, centers, open, triggerRadius, itemRad
     const traceFrame = (ph: number) => {
       ctx.clearRect(0, 0, width, height)
       ctx.lineCap = 'round'
+      ctx.strokeStyle = LINE_COLOR
+      ctx.lineWidth = LINE_WIDTH
       for (const seg of segments) {
         ctx.beginPath()
         for (let i = 0; i <= LINE_SAMPLES; i++) {
@@ -87,18 +101,12 @@ export default function EcgLines({ origin, centers, open, triggerRadius, itemRad
           if (i === 0) ctx.moveTo(x, y)
           else ctx.lineTo(x, y)
         }
-        // 源文件的双层描边：宽软光晕 + 细亮主线
-        ctx.strokeStyle = 'rgba(255, 90, 165, 0.35)'
-        ctx.lineWidth = 6
-        ctx.stroke()
-        ctx.strokeStyle = 'rgba(255, 150, 210, 0.95)'
-        ctx.lineWidth = 2
         ctx.stroke()
       }
     }
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduceMotion) {
+    if (!dynamicEcg || reduceMotion) {
       traceFrame(0)
       return
     }
@@ -113,7 +121,7 @@ export default function EcgLines({ origin, centers, open, triggerRadius, itemRad
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [origin, centers, open, triggerRadius, itemRadius])
+  }, [origin, centers, open, triggerRadius, itemRadius, dynamicEcg])
 
   return <canvas ref={canvasRef} className="quick-nav-canvas" aria-hidden="true" />
 }

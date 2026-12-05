@@ -41,7 +41,7 @@ export default function App() {
       <div className="site-bg" style={bgStyle} aria-hidden="true" />
       {fireworks !== false && <FireworksBackground />}
       <PageView page={page} />
-      <QuickNav />
+      <QuickNav dynamicEcg={siteConfig.dynamicEcg} />
     </>
   )
 }

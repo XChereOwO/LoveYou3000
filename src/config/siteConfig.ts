@@ -15,4 +15,9 @@ export interface SiteConfig {
   background?: string
   /** 烟花特效开关，缺省为 true（启用）。 */
   fireworks?: boolean
+  /**
+   * 导航心电图连线是否滚动（动态）。缺省为 true；
+   * false 时显示上一版的静态波形线（细线、不动画）。
+   */
+  dynamicEcg?: boolean
 }

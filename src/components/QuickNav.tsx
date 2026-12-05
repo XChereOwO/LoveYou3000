@@ -36,6 +36,11 @@ interface NavEntry {
 
 // ---------- 组件 ----------
 
+interface QuickNavProps {
+  /** 心电图连线是否动态滚动（来自 site.json 的 dynamicEcg），缺省 true。 */
+  dynamicEcg?: boolean
+}
+
 /**
  * 左下角扇形导航：
  * - 短按 A：固定展开 / 收起（点击子按钮进入页面，Esc 或点空白处收起）；
@@ -43,7 +48,7 @@ interface NavEntry {
  *   在空白处松开则取消并收起；
  * - 位于某个页面时，该页面的导航按钮替换为"回到首页"。
  */
-export default function QuickNav() {
+export default function QuickNav({ dynamicEcg }: QuickNavProps) {
   // 导航条目来自页面注册表，不在组件里硬编码页面
   const items = useMemo<NavItem[]>(
     () =>
@@ -280,6 +285,7 @@ export default function QuickNav() {
             open={open}
             triggerRadius={TRIGGER_SIZE / 2}
             itemRadius={ITEM_SIZE / 2}
+            dynamicEcg={dynamicEcg}
           />
         )}
         {items.map((item, i) => {

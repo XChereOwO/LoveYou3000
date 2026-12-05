@@ -35,6 +35,11 @@
       "type": "boolean",
       "description": "烟花特效开关，缺省为 true（启用）。",
       "default": true
+    },
+    "dynamicEcg": {
+      "type": "boolean",
+      "description": "导航心电图连线是否滚动（动态）。缺省为 true；false 时显示静态波形线（细线、不动画）。",
+      "default": true
     }
   }
 }

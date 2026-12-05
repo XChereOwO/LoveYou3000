@@ -18,5 +18,6 @@ Thumbs.db
 # 构建缓存
 tsconfig.tsbuildinfo
 
-# 中间产物缓存
-Agents'Party/npm-cache/
+# 中间产物（本地草稿与实验，不入仓库）
+Agents'Party/
+.edithere/

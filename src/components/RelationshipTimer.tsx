@@ -80,8 +80,10 @@ export default function RelationshipTimer({ relationshipStart }: RelationshipTim
   const text = `在一起 ${days}天${hours}小时${minutes}分${seconds}秒`
   return (
     <p className="timer" aria-label={text}>
-      在一起 <span className="timer-days">{days}天</span>
-      <span className="timer-clock">{hours}小时{minutes}分{seconds}秒</span>
+      在一起 <span className="timer-num">{days}</span>天
+      <span className="timer-num">{hours}</span>小时
+      <span className="timer-num">{minutes}</span>分
+      <span className="timer-num">{seconds}</span>秒
     </p>
   )
 }

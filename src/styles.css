@@ -60,9 +60,21 @@ body {
   text-align: center;
 }
 
-/* 去掉玻璃描边层的深色投影（浅色背景上会在四角显现为黑点） */
-.liquid-glass-card [style*="padding: 1.5px"],
-.glass-circle [style*="padding: 1.5px"] {
+/* liquid-glass-react 1.1.1 浅色背景适配（库写死的三处深色阴影，全用 !important 覆盖）。
+   结构注意：两圈描边 span 是玻璃根元素的"兄弟"节点而非子节点，
+   所以必须用兄弟选择器 ~ 才能命中；外阴影则挂在 .glass 子元素上：
+   1) .glass 的外阴影 0 12px 40px rgba(0,0,0,.25) → 换成极淡暖灰投影
+   2) 内容层内联 text-shadow 0 2px 12px rgba(0,0,0,.4) → 图标背后的黑团，去掉
+   3) 描边 ring 内联阴影里的暗色段 0 1px 4px rgba(0,0,0,.35) → 换成纯白内影 */
+.glass-circle > .glass {
+  box-shadow: 0 6px 18px rgba(98, 79, 109, 0.16) !important;
+}
+
+.glass-circle .glass > div[style*="text-shadow"] {
+  text-shadow: none !important;
+}
+
+.glass-circle ~ span[style*="padding: 1.5px"] {
   box-shadow:
     0 0 0 0.5px rgba(255, 255, 255, 0.5) inset,
     0 1px 3px rgba(255, 255, 255, 0.25) inset !important;
@@ -105,9 +117,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.timer-days,
-.timer-clock {
+/* 时间数字粗体且稍大；单位与"在一起"保持正常字重。
+   margin-inline 给数字两侧留出空白，避免和单位贴在一起 */
+.timer-num {
   font-weight: 700;
+  font-size: 1.2em;
+  margin-inline: 0.22em;
 }
 
 .timer-error {

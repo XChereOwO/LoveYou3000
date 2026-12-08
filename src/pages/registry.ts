@@ -31,13 +31,15 @@ export interface HomePageDefinition extends PageBase {
 
 /**
  * post 类型页面：文章式页面。
- * TODO: 正式的 post 排版样式待后续任务实现，当前只渲染一行正文占位。
+ * 正文不写在代码里，而是放在项目根目录 post/ 下与路由对应的文件夹中：
+ * 例如路由 "#/about/us" 读取 post/about/us/ 目录下的所有 .md 文件，
+ * 按文件名顺序拼接成一篇文章；目录为空则显示占位文字。
  */
 export interface PostPageDefinition extends PageBase {
   type: 'post'
   post: {
-    /** 正文文字；当前为占位内容。 */
-    content: string
+    /** 文章所在目录，对应 post/ 下的子目录路径，例如 "about/site"。 */
+    dir: string
   }
 }
 
@@ -64,7 +66,7 @@ export const pages: readonly PostPageDefinition[] = [
     path: '#/about/site',
     title: '关于本站',
     nav: { label: '关于本站', icon: 'fa-solid fa-circle-info' },
-    post: { content: '这个页面还在建设中，敬请期待。' },
+    post: { dir: 'about/site' },
   },
   {
     id: 'about-us',
@@ -72,7 +74,7 @@ export const pages: readonly PostPageDefinition[] = [
     path: '#/about/us',
     title: '关于我们',
     nav: { label: '关于我们', icon: 'fa-solid fa-user-group' },
-    post: { content: '这个页面还在建设中，敬请期待。' },
+    post: { dir: 'about/us' },
   },
 ]
 
